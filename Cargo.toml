@@ -1,0 +1,30 @@
+[package]
+name = "swf-thumbnailer"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Freedesktop thumbnailer for Adobe Flash (SWF) files, rendered with Ruffle"
+publish = false
+
+# All Ruffle crates must come from the same tag. Bump them together, together
+# with rust-toolchain.toml (Ruffle's MSRV follows the latest stable Rust).
+[dependencies]
+ruffle_core = { git = "https://github.com/ruffle-rs/ruffle", tag = "nightly-2026-12-09", features = ["lzma", "default_font"] }
+ruffle_render_wgpu = { git = "https://github.com/ruffle-rs/ruffle", tag = "nightly-2026-12-09" }
+ruffle_video_software = { git = "https://github.com/ruffle-rs/ruffle", tag = "nightly-2026-12-09" }
+# Same versions as Ruffle's workspace, so types like `image::RgbaImage` line up.
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+futures = "0.3.32"
+url = "2.5.9"
+async-channel = "2.5.0"
+libc = "0.2"
+
+[profile.release]
+# Ruffle's own release profile aborts on panic; a thumbnailer should instead
+# turn an engine panic into a plain failure exit (no SIGABRT, no core dump).
+panic = "unwind"
+strip = true
+
+[profile.release.build-override]
+# Same as Ruffle: build scripts and proc-macros don't need optimising.
+opt-level = 0

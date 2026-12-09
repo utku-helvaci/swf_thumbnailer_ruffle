@@ -1,0 +1,5 @@
+# Ruffle (pinned in Cargo.toml) tracks the latest stable Rust; keep this in
+# sync with its `rust-version` when bumping the Ruffle tag.
+[toolchain]
+channel = "1.100"
+profile = "minimal"

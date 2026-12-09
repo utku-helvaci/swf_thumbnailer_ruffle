@@ -1,0 +1,35 @@
+# Builds a pacman package from the checkout this file is in:
+#
+#   cd packaging/arch && makepkg -si
+#
+# and `sudo pacman -R swf-thumbnailer` removes it again.
+
+pkgname=swf-thumbnailer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Thumbnails of Adobe Flash (SWF) movies for file managers, rendered with Ruffle'
+arch=('x86_64' 'aarch64')
+# Vulkan is loaded at run time; OpenGL (through libEGL) is the fallback.
+depends=('gcc-libs' 'glibc' 'vulkan-icd-loader')
+optdepends=('libglvnd: OpenGL rendering where no Vulkan driver works')
+# rustup's cargo also installs the Rust version that rust-toolchain.toml asks for.
+makedepends=('cargo')
+# makepkg's LTO and debug-package flags would only force a full rebuild of Ruffle.
+options=('!lto' '!debug')
+
+_checkout="$(realpath "$startdir/../..")"
+
+build() {
+  cd "$_checkout"
+  make
+}
+
+check() {
+  cd "$_checkout"
+  make check
+}
+
+package() {
+  cd "$_checkout"
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+}
